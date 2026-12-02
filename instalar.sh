@@ -24,8 +24,11 @@ if [ "$(id -u)" != "0" ]; then
 fi
 
 # ===== 1. Instalar os programas =====
-apt update
-apt install -y apache2 php libapache2-mod-php php-mysql php-mbstring mariadb-server
+# Logo depois de ligar a máquina, o Ubuntu roda as atualizações automáticas,
+# que seguram o apt ("A aguardar por tranca de cache" / "Waiting for cache lock").
+# Lock::Timeout faz o apt esperar até 30 minutos elas terminarem, em vez de dar erro.
+apt -o DPkg::Lock::Timeout=1800 update
+apt -o DPkg::Lock::Timeout=1800 install -y apache2 php libapache2-mod-php php-mysql php-mbstring mariadb-server
 
 # ===== 2. Deixar o Apache salvar os arquivos enviados =====
 chown www-data uploads
