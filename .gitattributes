@@ -1,0 +1,3 @@
+# Scripts de shell sempre com final de linha LF,
+# senão o bash do Ubuntu dá erro (": command not found")
+*.sh text eol=lf
