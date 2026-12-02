@@ -1,3 +1,3 @@
-# Scripts de shell sempre com final de linha LF,
-# senão o bash do Ubuntu dá erro (": command not found")
+# Scripts de shell sempre com final de linha LF (padrão do Linux),
+# senão o bash do Ubuntu dá erro ao rodar o instalar.sh
 *.sh text eol=lf
