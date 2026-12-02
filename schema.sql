@@ -21,6 +21,18 @@ SET time_zone = "+00:00";
 -- Banco de dados: `sa` (o mesmo nome usado em acoes/db_con_init.php)
 -- Crie antes de importar:
 --   CREATE DATABASE `sa` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+--
+-- E o usuário que o site usa para conectar (sem senha, com acesso só ao banco sa).
+-- São dois porque, dependendo do servidor, a conexão pelo 127.0.0.1
+-- é vista como 'localhost' ou como '127.0.0.1':
+--   CREATE USER 'sauser'@'localhost' IDENTIFIED BY '';
+--   CREATE USER 'sauser'@'127.0.0.1' IDENTIFIED BY '';
+--   GRANT ALL PRIVILEGES ON `sa`.* TO 'sauser'@'localhost';
+--   GRANT ALL PRIVILEGES ON `sa`.* TO 'sauser'@'127.0.0.1';
+--
+-- ATENÇÃO: este arquivo apaga as tabelas antes de criar (DROP TABLE).
+-- Rodar de novo num banco com dados apaga tudo.
+--
 -- Ao importar o seed.sql pela linha de comando, use --default-character-set=utf8mb4
 --
 
