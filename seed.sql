@@ -35,11 +35,14 @@
     -- Propostas criadas pelos professores em cada turma
     -- A turma 4 (Robótica) ainda não tem propostas
     -- A proposta 5 não tem data de entrega, para testar esse caso
+    -- As datas de entrega abertas são contadas a partir do dia em que o seed roda
+    -- (CURRENT_DATE() + INTERVAL ...), assim elas nunca ficam vencidas.
+    -- A proposta 2 tem a entrega no passado de propósito, para testar o prazo encerrado.
     INSERT INTO propostas (id, id_turma, id_professor, nome, descricao, data_criado, data_entrega) VALUES
-    (1, 1, 2, 'Site da Escola',          'Criar um site com as informações da escola usando HTML e CSS.', '2026-02-15', '2026-11-20'),
+    (1, 1, 2, 'Site da Escola',          'Criar um site com as informações da escola usando HTML e CSS.', '2026-02-15', CURRENT_DATE() + INTERVAL 30 DAY),
     (2, 1, 2, 'Calculadora em PHP',      'Calculadora com as quatro operações básicas.',                  '2026-03-10', '2026-04-10'),
-    (3, 2, 8, 'Sistema de Biblioteca',   'Cadastro de livros e empréstimos com banco de dados.',          '2026-03-05', '2026-12-01'),
-    (4, 3, 2, 'Braço Robótico',          'Montar e programar um braço robótico com Arduino.',             '2026-04-01', '2026-10-30'),
+    (3, 2, 8, 'Sistema de Biblioteca',   'Cadastro de livros e empréstimos com banco de dados.',          '2026-03-05', CURRENT_DATE() + INTERVAL 45 DAY),
+    (4, 3, 2, 'Braço Robótico',          'Montar e programar um braço robótico com Arduino.',             '2026-04-01', CURRENT_DATE() + INTERVAL 60 DAY),
     (5, 3, 8, 'Esteira Automatizada',    NULL,                                                             '2026-09-15', NULL);
 
     -- Projetos enviados pelos alunos
