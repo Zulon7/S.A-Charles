@@ -24,7 +24,15 @@
     $turmas = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
-<h2 class="titulo"><?= $titulo ?></h2>
+<!-- Título com o botão de cadastrar ao lado (só professores cadastram turmas) -->
+<div class="titulo-com-botao">
+    <h2 class="titulo"><?= $titulo ?></h2>
+    <?php if ($_SESSION['nivel'] == 'professor'): ?>
+        <a class="botao" href="<?= $base ?>/paginas/nova_turma.php"><i class="bi bi-plus-lg"></i> Cadastrar turma</a>
+    <?php endif ?>
+</div>
+
+<?php include(__DIR__ . '/../avisos.php'); ?>
 
 <?php if (empty($turmas)): ?>
     <p class="turmas-vazio">Você ainda não está em nenhuma turma.</p>

@@ -34,8 +34,8 @@
     $stmt->execute([$turma['id']]);
     $professores = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Alunos da turma
-    $sql = "SELECT u.nome, u.email
+    // Alunos da turma (o id é usado no botão de tirar o aluno)
+    $sql = "SELECT u.id, u.nome, u.email
             FROM users u
             INNER JOIN user_participa p ON p.id_user = u.id
             WHERE p.id_turma = ?
@@ -57,13 +57,28 @@
     $stmt->execute([$_SESSION['id'], $_SESSION['id'], $turma['id']]);
     $propostas = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Só professores da turma podem criar propostas
+    // Só professores da turma podem criar propostas e adicionar/tirar alunos
     $e_professor = e_professor_da_turma($conexao, $_SESSION['id'], $turma['id']);
+
+    // Para o professor: alunos ativos que ainda NÃO estão na turma (sugestões da busca)
+    $alunos_fora = [];
+    if ($e_professor) {
+        $sql = "SELECT id, nome, email FROM users
+                WHERE nivel = 'aluno' AND ativo = 1
+                  AND id NOT IN (SELECT id_user FROM user_participa WHERE id_turma = ?)
+                ORDER BY nome";
+        $stmt = $conexao->prepare($sql);
+        $stmt->execute([$turma['id']]);
+        $alunos_fora = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 ?>
 
 
 <h2 class="titulo"><?= htmlspecialchars($turma['nome']) ?></h2>
 <p class="turma-info">Criada em <?= date('d/m/Y', strtotime($turma['data_criado'])) ?></p>
+
+<!-- Avisos de erro/sucesso (ex: turma cadastrada, erro ao criar proposta) -->
+<?php include(__DIR__ . '/../avisos.php'); ?>
 
 <section class="turma-secao">
     <h3>Membros</h3>
@@ -93,9 +108,35 @@
                     <i class="bi bi-person"></i>
                     <span><?= htmlspecialchars($membro['nome']) ?></span>
                     <small><?= htmlspecialchars($membro['email']) ?></small>
+
+                    <?php if ($e_professor): ?>
+                        <!-- Formulário POST com confirmação, para não tirar ninguém sem querer -->
+                        <form class="form-apagar" action="<?= $base ?>/acoes/remover_aluno.php?turma=<?= $turma['id'] ?>" method="POST"
+                              onsubmit="return confirm('Tirar <?= htmlspecialchars(addslashes($membro['nome'])) ?> da turma? Os projetos dele continuam salvos.');">
+                            <input type="hidden" name="aluno" value="<?= $membro['id'] ?>">
+                            <button type="submit" title="Tirar da turma"><i class="bi bi-person-dash"></i></button>
+                        </form>
+                    <?php endif ?>
                 </li>
             <?php endforeach ?>
         </ul>
+    <?php endif ?>
+
+    <?php if ($e_professor): ?>
+        <!-- O professor adiciona alunos com a mesma busca do cadastro de turma -->
+        <form class="form-simples" action="<?= $base ?>/acoes/adicionar_alunos.php?turma=<?= $turma['id'] ?>" method="POST">
+            <?php if (empty($alunos_fora)): ?>
+                <p class="turmas-vazio">Todos os alunos do sistema já estão nesta turma.</p>
+            <?php else: ?>
+                <?php
+                    $alunos_busca = $alunos_fora;
+                    $rotulo_busca = 'Adicionar alunos';
+                    $texto_nenhum = 'Busque e escolha os alunos que vão entrar na turma.';
+                    include(__DIR__ . '/../busca_alunos.php');
+                ?>
+                <button type="submit"><i class="bi bi-person-plus"></i> Adicionar à turma</button>
+            <?php endif ?>
+        </form>
     <?php endif ?>
 </section>
 
@@ -115,7 +156,6 @@
 <?php if ($e_professor): ?>
     <section class="turma-secao">
         <h3>Nova proposta</h3>
-        <?php include(__DIR__ . '/../avisos.php'); ?>
         <form class="form-simples" action="<?= $base ?>/acoes/criar_proposta.php?turma=<?= $turma['id'] ?>" method="POST">
             <label for="nome">Nome</label>
             <input type="text" id="nome" name="nome" maxlength="150" required>

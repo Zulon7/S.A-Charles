@@ -18,7 +18,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="<?= $base ?>/recursos/style.css">
+    <!-- ?v= muda sempre que o style.css é salvo, assim o navegador não usa uma cópia antiga -->
+    <link rel="stylesheet" href="<?= $base ?>/recursos/style.css?v=<?= filemtime(__DIR__ . '/recursos/style.css') ?>">
 
     <title>Gerenciador de S.A</title>
 </head>
